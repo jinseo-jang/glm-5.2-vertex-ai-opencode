@@ -215,7 +215,8 @@ would send a static (and quickly expired) token. The plugin below intercepts eve
 chat request, and **if the provider's `baseURL` points at a Vertex AI dedicated
 endpoint**, it mints a fresh Google OAuth access token from your ADC and injects it.
 
-Create `~/.config/opencode/plugin/vertex-glm-auth.ts`:
+Create `~/.config/opencode/plugin/vertex-glm-auth.ts` (a ready-to-copy copy of
+this file also ships in this repo at [`plugin/vertex-glm-auth.ts`](plugin/vertex-glm-auth.ts)):
 
 ```ts
 import type { Plugin } from "@opencode-ai/plugin"
@@ -475,9 +476,10 @@ other keys). `baseURL` ends at the endpoint ID — NOT `/chat/completions`.
 ## B7. Write auth plugin
 
 Write the file `~/.config/opencode/plugin/vertex-glm-auth.ts` with the exact
-contents from Part A, Step 7. Detection is by the `prediction.vertexai.goog`
-baseURL substring, so this plugin covers every current and future Vertex AI
-dedicated-endpoint provider without modification.
+contents from Part A, Step 7 (or copy `plugin/vertex-glm-auth.ts` from this repo).
+Detection is by the `prediction.vertexai.goog` baseURL substring, so this plugin
+covers every current and future Vertex AI dedicated-endpoint provider without
+modification.
 
 VERIFY: `test -f ~/.config/opencode/plugin/vertex-glm-auth.ts`
 
