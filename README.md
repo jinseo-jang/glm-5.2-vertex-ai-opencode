@@ -1,11 +1,18 @@
-# Self-Deploy GLM-5.2-FP8 on Vertex AI and Connect It to OpenCode
+# Self-Deploy GLM-5.2-FP8 on Gemini Enterprise Agent Platform (formerly Vertex AI) and Connect It to OpenCode
 
 This guide explains, end to end, how to:
 
-1. Self-deploy the **GLM-5.2-FP8** model to **Google Vertex AI** (Model Garden one-click deploy).
+1. Self-deploy the **GLM-5.2-FP8** model to **Gemini Enterprise Agent Platform** (formerly Google Vertex AI; Model Garden one-click deploy).
 2. Install and set up **OpenCode** (with the optional `oh-my-openagent` harness).
 3. Connect the self-deployed GLM-5.2-FP8 endpoint to OpenCode, including a small
    **plugin** that auto-refreshes the Google OAuth token so the model "just works".
+
+> **Naming update:** Google's **Vertex AI** has been rebranded to **Gemini Enterprise
+> Agent Platform**. This guide uses the new product name in prose. **Technical
+> identifiers keep the legacy `vertex`/`aiplatform` naming** and must not be renamed —
+> e.g. the `vertexai` Python SDK, the `aiplatform.googleapis.com` API,
+> `*.prediction.vertexai.goog` endpoints, the `VERTEX_LOCATION` env var, and OpenCode
+> provider IDs like `google-vertex` / `vertex-glm-52`.
 
 It is split into two versions of the same procedure:
 
@@ -56,7 +63,7 @@ ADC is written to `~/.config/gcloud/application_default_credentials.json`. Confi
 it contains a `refresh_token`, `client_id`, and `client_secret` — the plugin reads
 these three fields.
 
-## Step 2. Enable the Vertex AI API
+## Step 2. Enable the Gemini Enterprise Agent Platform API
 
 ```bash
 gcloud services enable aiplatform.googleapis.com --project=my-gcp-project
@@ -64,7 +71,7 @@ gcloud services enable aiplatform.googleapis.com --project=my-gcp-project
 
 ## Step 3. Deploy GLM-5.2-FP8 from Model Garden
 
-GLM-5.2 is published in Vertex AI Model Garden by `zai-org`. The cleanest way to
+GLM-5.2 is published in Gemini Enterprise Agent Platform Model Garden by `zai-org`. The cleanest way to
 deploy a self-hosted copy is the Model Garden Python SDK, which provisions a
 dedicated endpoint, uploads the model, and attaches an SGLang serving container in
 one call.
@@ -189,7 +196,7 @@ including** `/chat/completions` (the AI SDK appends that path itself).
   "provider": {
     "vertex-glm-52": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "GLM-5.2 (Vertex AI)",
+      "name": "GLM-5.2 (Gemini Enterprise Agent Platform)",
       "options": {
         "baseURL": "https://<DEDICATED_DNS>/v1/projects/123456789012/locations/asia-southeast1/endpoints/<ENDPOINT_ID>",
         "apiKey": "placeholder-token-injected-by-plugin"
@@ -212,8 +219,8 @@ including** `/chat/completions` (the AI SDK appends that path itself).
 
 The OpenAI-compatible provider does **not** understand Google ADC. Without help it
 would send a static (and quickly expired) token. The plugin below intercepts every
-chat request, and **if the provider's `baseURL` points at a Vertex AI dedicated
-endpoint**, it mints a fresh Google OAuth access token from your ADC and injects it.
+chat request, and **if the provider's `baseURL` points at a Gemini Enterprise Agent Platform
+dedicated endpoint**, it mints a fresh Google OAuth access token from your ADC and injects it.
 
 Create `~/.config/opencode/plugin/vertex-glm-auth.ts` (a ready-to-copy copy of
 this file also ships in this repo at [`plugin/vertex-glm-auth.ts`](plugin/vertex-glm-auth.ts)):
@@ -224,7 +231,7 @@ import { readFileSync } from "fs"
 import { homedir } from "os"
 import { join } from "path"
 
-// Auto-refresh Google OAuth tokens for ANY Vertex AI dedicated-endpoint provider.
+// Auto-refresh Google OAuth tokens for ANY Gemini Enterprise Agent Platform dedicated-endpoint provider.
 // Detection is by baseURL pattern, so new self-deployed providers need no code change.
 
 const VERTEX_ENDPOINT_PATTERN = "prediction.vertexai.goog"
@@ -460,7 +467,7 @@ other keys). `baseURL` ends at the endpoint ID — NOT `/chat/completions`.
   "provider": {
     "vertex-glm-52": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "GLM-5.2 (Vertex AI)",
+      "name": "GLM-5.2 (Gemini Enterprise Agent Platform)",
       "options": {
         "baseURL": "https://<DEDICATED_DNS>/v1/projects/<PROJECT_NUMBER>/locations/<REGION>/endpoints/<ENDPOINT_ID>",
         "apiKey": "placeholder-token-injected-by-plugin"
@@ -478,7 +485,7 @@ other keys). `baseURL` ends at the endpoint ID — NOT `/chat/completions`.
 Write the file `~/.config/opencode/plugin/vertex-glm-auth.ts` with the exact
 contents from Part A, Step 7 (or copy `plugin/vertex-glm-auth.ts` from this repo).
 Detection is by the `prediction.vertexai.goog` baseURL substring, so this plugin
-covers every current and future Vertex AI dedicated-endpoint provider without
+covers every current and future Gemini Enterprise Agent Platform dedicated-endpoint provider without
 modification.
 
 VERIFY: `test -f ~/.config/opencode/plugin/vertex-glm-auth.ts`
@@ -512,9 +519,9 @@ VERIFY: `opencode models | grep -q '^vertex-glm-52/glm-5-2-fp8$'`
 
 ---
 
-## Appendix: Native Vertex AI models vs. self-deployed
+## Appendix: Native Gemini Enterprise Agent Platform models vs. self-deployed
 
-OpenCode's built-in `google-vertex` provider already serves Vertex AI **MaaS** and
+OpenCode's built-in `google-vertex` provider already serves Gemini Enterprise Agent Platform **MaaS** and
 first-party models (Gemini, Claude, and MaaS such as `zai-org/glm-5-maas`,
 `moonshotai/kimi-k2-thinking-maas`) using ADC automatically — it needs only
 `GOOGLE_CLOUD_PROJECT` and `VERTEX_LOCATION` env vars and **no plugin**.
