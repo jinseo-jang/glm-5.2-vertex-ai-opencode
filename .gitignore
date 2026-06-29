@@ -1,0 +1,17 @@
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# oh-my-openagent / codegraph working state
+.omo/
+.codegraph
+
+# Logs and local artifacts
+*.log
+
+# Never commit credentials or local OpenCode config
+**/application_default_credentials.json
+*service-account*.json
+opencode.jsonc
+oh-my-openagent.json
